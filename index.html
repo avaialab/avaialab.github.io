@@ -28,16 +28,17 @@ body { font: 400 18px/1.6 var(--sans) }
   margin: 0 auto;
   padding-inline: var(--shell-pad);
   display: grid;
-  grid-template-columns: clamp(260px, 25vw, 350px) minmax(0, 1fr);
+  grid-template-columns: clamp(300px, 31vw, 390px) minmax(0, 560px);
+  justify-content: center;
   align-content: center;
-  align-items: start;
-  column-gap: clamp(44px, 6vw, 96px);
-  row-gap: clamp(28px, 4vh, 48px);
+  align-items: center;
+  column-gap: clamp(44px, 5vw, 72px);
+  row-gap: clamp(28px, 4vh, 44px);
 }
 
-/* Art: Positioned at far left edge, aligned with text top */
+/* Art: Balanced square on the left */
 .art {
-  justify-self: start;
+  justify-self: center;
   width: 100%;
   aspect-ratio: 1;
   position: relative;
@@ -45,11 +46,10 @@ body { font: 400 18px/1.6 var(--sans) }
 
 canvas { display: block; width: 100%; height: 100% }
 
-/* Text: Wider, breathable column on the right */
+/* Text: Proportional, readable column on the right */
 .text {
   width: 100%;
-  max-width: 720px;
-  justify-self: end;
+  justify-self: start;
 }
 
 h1 {
@@ -65,7 +65,7 @@ p { text-wrap: pretty }
 p + p { margin-top: 1.1em }
 
 .sq {
-  font: 400 clamp(16.5px, 1.25vw, 18.5px)/1.68 var(--serif);
+  font: 400 clamp(16px, 1.18vw, 17.5px)/1.66 var(--serif);
   color: var(--ink);
   text-align: left;
   text-wrap: pretty;
