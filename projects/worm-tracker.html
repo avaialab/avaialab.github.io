@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Worm Tail Tracker | Avaia Labs</title>
+  <meta name="description"
+    content="A browser-based tool that tracks C. elegans under a microscope with a trained keypoint-detection model and reports each worm's speed and how far it travels." />
+  <link rel="icon"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="../styles/main.css" />
+</head>
+
+<body>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <div class="brand">
+        <a href="../index.html">Avaia Labs</a>
+        <small>Research Portfolio</small>
+      </div>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="../index.html#projects" class="current">Projects</a>
+        <a href="../index.html#about">About</a>
+        <a href="../index.html#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="project-hero">
+      <div class="container">
+        <p class="breadcrumb"><a href="../index.html">← Portfolio</a> &nbsp;/&nbsp; Project 01</p>
+        <h1 class="project-hero__title">Worm Tail Tracker</h1>
+        <p class="project-hero__lede">
+          This browser tool measures how <em>C. elegans</em> move in
+          microscope videos. It tracks each worm's body centre and reports speed
+          and distance for individual worms or a full batch. The same process
+          takes seconds and gives the lab a consistent result each time.
+        </p>
+        <dl class="meta-grid">
+          <div>
+            <dt>Role</dt>
+            <dd>Full build: model, backend, UI</dd>
+          </div>
+          <div>
+            <dt>Year</dt>
+            <dd>2026</dd>
+          </div>
+          <div>
+            <dt>Model</dt>
+            <dd>YOLO keypoint detection (Roboflow)</dd>
+          </div>
+          <div>
+            <dt>Stack</dt>
+            <dd>FastAPI · OpenCV · vanilla JS</dd>
+          </div>
+        </dl>
+      </div>
+    </section>
+
+    <article class="article">
+      <div class="container">
+        <div class="prose">
+          <p class="abstract">
+            <em>Caenorhabditis elegans</em> is a millimetre-long worm and a
+            workhorse of biology. How fast it crawls is a readout for genetics,
+            drugs, and ageing. Measuring that from video usually means tedious
+            manual scoring. This tool automates it: detect the worm, track its
+            centre, and turn pixels-per-frame into speed and distance.
+          </p>
+
+          <figure>
+            <img src="../assets/worm-tracker/tracking.jpg"
+              alt="A C. elegans worm under the microscope with the detection model's overlay: the two body endpoints, the connecting skeleton line, and a highlighted centre point." />
+            <figcaption><strong>Fig 1</strong><span>The tracking overlay drawn on each worm: two body endpoints, the
+                skeleton between them, and the highlighted centre point. The path of that centre point becomes the speed
+                and distance measurements.</span></figcaption>
+          </figure>
+
+          <h2 data-num="§ 01">The problem</h2>
+          <p>
+            A 20-second clip is 600 frames. A plate can hold dozens of worms,
+            and an experiment can be a hundred clips. Scoring movement by eye is
+            slow, hard to reproduce, and drifts between people and days. What the
+            lab actually wants is a single, consistent pipeline: video in,
+            speed and distance out, the same answer every time.
+          </p>
+
+          <h2 data-num="§ 02">How it works</h2>
+          <p>
+            The detection model is a YOLO keypoint-detection network trained on
+            labelled microscope images (via Roboflow). For every detection it
+            returns two body endpoints, each with a confidence. The app samples
+            the video at a configurable rate, runs the model on each sampled
+            frame, and stitches the per-frame detections into continuous worm
+            tracks.
+          </p>
+          <p>
+            Keeping the <em>same</em> worm under the same label across frames is
+            its own problem because the model detects each frame independently, and
+            ranking detections by confidence makes a worm's identity flicker.
+            So tracking is done by position: each frame's detections are matched
+            to the previous frame's worms by nearest centre, which holds an
+            identity steady even when two worms are on screen at once.
+          </p>
+
+          <h3>Tracking the centre, not an endpoint</h3>
+          <p>
+            The model labels two ends of the worm, but it doesn't know which is
+            the head and which is the tail. The two ends also move differently
+            as the worm crawls. Tracking either one alone is noisy. Instead the
+            tool tracks the <strong>midpoint</strong> of the two endpoints each
+            frame, then measures how far that body centre
+            travels. The midpoint is only trusted when both ends are detected
+            confidently; a missing or low-confidence end becomes a gap in the
+            track rather than a fake jump.
+          </p>
+
+          <h3>Why a bad frame must be a gap, not a zero</h3>
+          <p>
+            The single most important rule in the speed maths: when a frame's
+            detection is low-confidence, that interval is <em>excluded</em>, not
+            counted as zero movement. Zero-filling a missed frame would drag the
+            average speed down; carrying the last position forward would make the
+            next good frame look like the worm teleported, spiking the speed.
+            Both corrupt the result. Skipping the interval entirely is the only
+            honest option, and it's what the code does.
+          </p>
+
+          <h3>Throwing out duplicate detections</h3>
+          <p>
+            On dense microscope texture the model sometimes fires several
+            overlapping boxes on a single worm. An adjustable overlap tolerance
+            handles this: when two boxes overlap by more than a set fraction
+            (default 90%), only the highest-confidence one survives. In testing,
+            nine stacked detections of one worm collapse cleanly to one.
+          </p>
+
+          <h2 data-num="§ 03">Speed, distance, and calibration</h2>
+          <p>
+            Speed is the centre's displacement between sampled frames divided by
+            the real time between them. That calculation uses each video's own
+            frame rate, read per file, so clips recorded at different rates in
+            the same batch don't skew each other. The tool reports average and
+            peak speed, the total path length, the net start-to-end
+            displacement, and the farthest the worm reached from where it
+            started. Everything is in pixels by default; enter a pixels-per-mm
+            calibration and every number switches to millimetres.
+          </p>
+          <p>
+            Results land in a table with one row per worm, a separate
+            speed-over-time chart drawn by hand in the browser (no chart
+            library, works offline), and a one-click CSV export for the whole
+            batch.
+          </p>
+
+          <h2 data-num="§ 04">Watching it work</h2>
+          <p>
+            As the analysis runs, the app streams the annotated frames back to
+            the browser like a video. Each worm has a stable ID, skeleton, and
+            tracked centre, so you can see exactly what the model is doing
+            instead of trusting a number at the end.
+          </p>
+
+          <h2 data-num="§ 05">Notes</h2>
+          <p>
+            The detection model is trained and improved separately from the app,
+            which is built around a fixed contract so the weights can be swapped
+            in without touching the pipeline. A hosted model endpoint can be
+            used as a stand-in while dedicated weights are finalised; the
+            architecture is the same either way.
+          </p>
+          <p>
+            It's a small tool, but it's the kind I like most: a real, repetitive
+            lab task that a bit of computer vision turns from an afternoon into a
+            few seconds without hiding the work behind a black box.
+          </p>
+        </div>
+      </div>
+
+      <div class="container">
+        <nav class="project-nav" aria-label="Project navigation">
+          <a href="../index.html"><small>Back</small>Portfolio index</a>
+        </nav>
+      </div>
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__inner">
+        <span>© 2026 Avaia Labs</span>
+        <span><a href="../index.html">Back to portfolio</a></span>
+      </div>
+    </div>
+  </footer>
+</body>
+
+</html>

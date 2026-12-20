@@ -1,194 +1,121 @@
 <!doctype html>
 <html lang="en">
-
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Avaia Labs</title>
-  <meta name="description"
-    content="Avaia Labs is engineering biohybrid microrobots that utilize living actuators for sub-millimeter precision in targeted drug delivery.">
-  <meta property="og:title" content="Avaia Labs">
-  <meta property="og:description"
-    content="Engineering biohybrid microrobots that utilize living actuators for sub-millimeter precision in targeted drug delivery.">
-  <meta property="og:url" content="https://avaialabs.com/">
-  <meta property="og:type" content="website">
-  <meta property="og:site_name" content="Avaia Labs">
-  <link rel="icon"
-    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%2300c0a3'/%3E%3C/svg%3E">
-  <link rel="preload" href="fonts/newsreader-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="preload" href="fonts/hanken-grotesk-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="fonts/fonts.css">
-  <link rel="stylesheet" href="assets/site.css">
-  <style>
-    /* Homepage typography & grid — inverted layout (art on left, text on right) */
-    body {
-      font: 400 18px/1.6 var(--sans)
-    }
-
-    /* One screen: header, then split inverted on same line, then footer */
-    .page {
-      min-height: 100svh;
-      display: grid;
-      grid-template-rows: auto 1fr auto
-    }
-
-    .split {
-      width: 100%;
-      max-width: calc(var(--shell) + 2 * var(--shell-pad));
-      margin: 0 auto;
-      padding-inline: var(--shell-pad);
-      display: grid;
-      grid-template-columns: clamp(300px, 32vw, 410px) minmax(0, 560px);
-      justify-content: center;
-      align-content: center;
-      align-items: center;
-      column-gap: clamp(44px, 5vw, 72px);
-      row-gap: clamp(28px, 4vh, 44px);
-    }
-
-    /* Art: Balanced square on the left */
-    .art {
-      justify-self: center;
-      width: 100%;
-      aspect-ratio: 1;
-      position: relative;
-    }
-
-    canvas {
-      display: block;
-      width: 100%;
-      height: 100%
-    }
-
-    /* Text: Proportional, readable column on the right */
-    .text {
-      width: 100%;
-      justify-self: start;
-    }
-
-    h1 {
-      font: 300 clamp(34px, 3.6vw, 46px)/1.12 var(--sans);
-      letter-spacing: -0.025em;
-      margin-bottom: 18px;
-      white-space: nowrap;
-    }
-
-    p {
-      text-wrap: pretty
-    }
-
-    p+p {
-      margin-top: 1.1em
-    }
-
-    .sq {
-      font: 400 clamp(16px, 1.18vw, 17.5px)/1.66 var(--serif);
-      color: var(--ink);
-      text-align: left;
-      text-wrap: pretty;
-      font-optical-sizing: auto;
-    }
-
-    .text .contact {
-      font: 400 14px/1.6 var(--sans);
-      color: var(--muted);
-      margin-top: 24px;
-    }
-
-    @media (max-width: 960px) {
-      .split {
-        grid-template-columns: 1fr;
-        gap: 24px;
-        padding-top: 24px;
-        align-content: center;
-      }
-
-      .text {
-        max-width: 540px;
-        justify-self: center;
-        order: 1
-      }
-
-      .art {
-        justify-self: center;
-        max-width: 280px;
-        order: 2
-      }
-
-      .text .contact {
-        font-size: 16px;
-        line-height: 24px;
-        margin-top: 20px
-      }
-
-      .text .contact a {
-        display: inline-block;
-        padding: 10px 0
-      }
-    }
-  </style>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Avaia Labs | Portfolio</title>
+  <meta name="description" content="Research portfolio by Avaia Labs featuring computer vision and scientific software." />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles/main.css" />
 </head>
-
 <body>
-  <div class="page">
-    <!-- Inverted Header: Blog on left, Brand on right -->
-    <header class="site-head">
-      <nav><a href="blog/">Blog</a></nav>
-      <a class="brand" href="./">Avaia Labs</a>
-    </header>
-
-    <!-- Inverted Split: Art on LEFT, Title + Text on RIGHT -->
-    <main class="split">
-      <div class="art">
-        <canvas id="mark" aria-hidden="true"></canvas>
+  <header class="site-header">
+    <div class="site-header__inner">
+      <div class="brand">
+        <a href="index.html">Avaia Labs</a>
+        <small>Research Portfolio</small>
       </div>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#projects">Projects</a>
+        <a href="#about">About</a>
+        <a href="#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
 
-      <div class="text">
-        <h1>Avaia Labs</h1>
-        <p class="sq">We&rsquo;re an open scientific data lab. Nearly every published performance number for a
-          micro-swimmer was measured in water or dilute buffer (almost none in blood, mucus, or tissue-like media), and
-          the field still selects its carriers on those numbers. We extract quantitative actuation parameters from the
-          entire published microscopy record, thousands of supplementary videos that were never indexed, never compared,
-          never assembled into anything searchable, and condition every measurement on the medium it was taken in. Built
-          on three engineering decisions: vision-model trajectory extraction directly from source video,
-          provenance-anchored normalization that recovers scale, frame rate, and medium from each paper&rsquo;s own
-          reported values, and a sub-$300 commodity-parts 3-axis coil rig that carries the atlas&rsquo;s prediction to
-          the bench on live cells. Dataset, code, and hardware plans all open.</p>
-        <p class="contact">Contact: <a href="mailto:avaialab.in@gmail.com">avaialab.in@gmail.com</a></p>
+  <main>
+    <section class="hero">
+      <div class="container">
+        <h1 class="hero__title">Hi, I'm Avaia Labs. I build practical tools for science and software.</h1>
+        <p class="hero__lede">
+          I build software and computer vision tools that turn slow, repetitive
+          lab workflows into fast, transparent pipelines.
+        </p>
+        <div class="hero__meta">
+          <span>Computer Vision</span>
+          <span>Scientific Tooling</span>
+          <span>Full-Stack Software</span>
+          <span>AI Tooling</span>
+        </div>
       </div>
-    </main>
+    </section>
 
-    <!-- Inverted Footer: Location on left, Copyright on right -->
-    <footer class="site-foot">
-      <span>Bangalore, India</span>
-      <span>&copy; 2026 Avaia Labs</span>
-    </footer>
-  </div>
+    <section class="section" id="projects">
+      <div class="container">
+        <p class="section-eyebrow">Projects</p>
+        <h2 class="section-title">Featured work.</h2>
 
-  <script src="assets/avaia-map.js"></script>
-  <script src="assets/dither-engine.js"></script>
-  <script>
-    (() => {
-      const canvas = document.getElementById('mark');
-      let scene, size = '';
+        <div class="projects">
+          <article class="project-card">
+            <a class="project-card__media" href="projects/worm-tracker.html" aria-label="Read the Worm Tail Tracker case study">
+              <img src="assets/worm-tracker/tracking.jpg" alt="A C. elegans worm with the tracker's overlay: two body endpoints, a skeleton line, and a highlighted centre point" loading="lazy" />
+            </a>
+            <div class="project-card__body">
+              <p class="project-card__index">Project 01 · 2026</p>
+              <h3 class="project-card__title">
+                <a href="projects/worm-tracker.html">Worm Tail Tracker</a>
+              </h3>
+              <p class="project-card__desc">
+                A browser tool that measures how C. elegans move in microscope
+                videos. It tracks each worm, calculates speed and distance, and
+                lets researchers check the results in annotated playback before
+                exporting the data.
+              </p>
+              <div class="project-card__tags">
+                <span class="tag">Computer Vision</span>
+                <span class="tag">YOLO Keypoints</span>
+                <span class="tag">Roboflow</span>
+                <span class="tag">FastAPI</span>
+                <span class="tag">OpenCV</span>
+                <span class="tag">Object Tracking</span>
+              </div>
+              <a href="projects/worm-tracker.html" class="read-link">Read the case study</a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
 
-      function mount() {
-        if (!canvas || !window.AvaiaDither || !window.AVAIA_MAP) return;
-        const s = canvas.getBoundingClientRect().width + '@' + devicePixelRatio;
-        if (scene && s === size) return;
-        size = s;
-        if (scene) scene.stop();
-        scene = AvaiaDither.mount(canvas, window.AVAIA_MAP, {
-          cell: 2.8,
-          fx: ['lens', 'spread']
-        });
-      }
+    <section class="section" id="about">
+      <div class="container">
+        <div class="about">
+          <p class="about__label">About</p>
+          <div class="about__body">
+            <p>
+              I'm interested in building clear, practical software and computer
+              vision tools for scientific research.
+            </p>
+            <p>
+              I enjoy working end-to-end across model integration, backend APIs,
+              and lightweight browser interfaces so researchers can inspect every
+              step rather than relying on a black box.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
 
-      let t;
-      addEventListener('resize', () => { clearTimeout(t); t = setTimeout(mount, 150); });
-      mount();
-    })();
-  </script>
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="about">
+          <p class="about__label">Contact</p>
+          <div class="about__body">
+            <p>
+              For research collaborations or questions about this project, feel
+              free to get in touch.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="site-footer__inner">
+        <span>© 2026 Avaia Labs</span>
+      </div>
+    </div>
+  </footer>
 </body>
-
 </html>
